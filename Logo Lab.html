@@ -1,0 +1,2627 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=1280"/>
+<title>Logo Lab — 101</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+/* ================================================================
+   LOGO LAB — Brutalist mono editor
+   ================================================================ */
+
+:root {
+  --ink: #0A0A0B;
+  --paper: #F2F2EF;
+  --paper-2: #E8E8E3;
+  --line: #0A0A0B;
+  --rule: rgba(10,10,11,0.12);
+  --accent: #FF3B00;
+  --mono: "JetBrains Mono", "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --sans: "Space Grotesk", "Inter", system-ui, -apple-system, sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 13px;
+  line-height: 1.3;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+button { font-family: inherit; font-size: inherit; color: inherit; background: none; border: none; cursor: pointer; }
+input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
+
+.mono { font-family: var(--mono); letter-spacing: 0.02em; }
+.tiny { font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; font-family: var(--mono); }
+
+/* -------- App shell -------- */
+.app {
+  display: grid;
+  grid-template-rows: 52px 1fr 28px;
+  grid-template-columns: 280px 1fr 320px;
+  grid-template-areas:
+    "header header header"
+    "left   main   right"
+    "status status status";
+  height: 100vh;
+  width: 100vw;
+}
+
+.header {
+  grid-area: header;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: stretch;
+  background: var(--paper);
+}
+
+.header .brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 18px;
+  border-right: 1px solid var(--line);
+  min-width: 280px;
+}
+.header .brand .mark {
+  width: 22px; height: 22px;
+  background: var(--ink);
+  position: relative;
+}
+.header .brand .mark::after {
+  content: "";
+  position: absolute; inset: 5px;
+  background: var(--paper);
+}
+.header .brand .title {
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+.header .brand .sub {
+  font-family: var(--mono);
+  font-size: 10px;
+  opacity: 0.5;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-left: auto;
+}
+
+.header .tabs {
+  display: flex;
+  align-items: stretch;
+  flex: 1;
+}
+.header .tab {
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  border-right: 1px solid var(--line);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  position: relative;
+}
+.header .tab.active {
+  background: var(--ink);
+  color: var(--paper);
+}
+.header .tab .num {
+  opacity: 0.4;
+  margin-right: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.header .tab.active .num { opacity: 0.6; }
+
+.header .actions {
+  display: flex;
+  align-items: stretch;
+  margin-left: auto;
+}
+.header .actions button {
+  padding: 0 18px;
+  border-left: 1px solid var(--line);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.header .actions button:hover { background: var(--ink); color: var(--paper); }
+.header .actions button.primary {
+  background: var(--ink); color: var(--paper);
+}
+.header .actions button.primary:hover { background: var(--accent); }
+
+/* -------- Left sidebar -------- */
+.sidebar-left {
+  grid-area: left;
+  border-right: 1px solid var(--line);
+  overflow-y: auto;
+  background: var(--paper);
+  display: flex;
+  flex-direction: column;
+}
+
+.panel {
+  border-bottom: 1px solid var(--line);
+}
+.panel-head {
+  display: flex;
+  align-items: center;
+  padding: 10px 14px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  user-select: none;
+  gap: 8px;
+}
+.panel-head .count {
+  opacity: 0.4;
+  font-variant-numeric: tabular-nums;
+  margin-left: auto;
+}
+.panel-head .chev {
+  width: 8px; height: 8px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform 0.15s;
+}
+.panel.collapsed .chev { transform: rotate(-45deg); }
+.panel-body {
+  padding: 8px 14px 14px;
+}
+.panel.collapsed .panel-body { display: none; }
+
+/* Effect grid */
+.effect-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.effect-btn {
+  aspect-ratio: 1.2;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 6px;
+  text-align: center;
+  position: relative;
+  transition: all 0.1s;
+}
+.effect-btn:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+.effect-btn .ico {
+  width: 24px; height: 24px;
+  display: flex; align-items: center; justify-content: center;
+}
+.effect-btn .ico svg { width: 100%; height: 100%; }
+.effect-btn:hover .ico svg * { stroke: var(--paper); fill: var(--paper); }
+
+/* Presets */
+.preset-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.preset-card {
+  border: 1px solid var(--line);
+  background: var(--paper);
+  cursor: pointer;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: all 0.1s;
+}
+.preset-card:hover { transform: translate(-2px, -2px); box-shadow: 4px 4px 0 var(--ink); }
+.preset-card .thumb {
+  aspect-ratio: 1.4;
+  background: var(--paper-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-bottom: 1px solid var(--line);
+  overflow: hidden;
+  position: relative;
+}
+.preset-card .thumb svg, .preset-card .thumb .preset-logo {
+  width: 70%;
+  height: auto;
+  max-height: 70%;
+}
+.preset-card .label {
+  padding: 6px 8px;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* -------- Main canvas area -------- */
+.main {
+  grid-area: main;
+  background:
+    linear-gradient(var(--rule) 1px, transparent 1px),
+    linear-gradient(90deg, var(--rule) 1px, transparent 1px);
+  background-size: 20px 20px;
+  background-color: var(--paper-2);
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.canvas-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 30px 80px rgba(0,0,0,0.12), 0 0 0 1px var(--line);
+  transition: width 0.2s, height 0.2s;
+}
+
+.canvas-bg-checker {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(45deg, #d8d8d4 25%, transparent 25%),
+    linear-gradient(-45deg, #d8d8d4 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #d8d8d4 75%),
+    linear-gradient(-45deg, transparent 75%, #d8d8d4 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+  background-color: #ebebe7;
+}
+
+.stage {
+  position: absolute; inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.stage-inner {
+  width: 80%;
+  height: 80%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+/* Floating toolbar on canvas */
+.canvas-toolbar {
+  position: absolute;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  z-index: 5;
+}
+.canvas-toolbar button {
+  padding: 8px 14px;
+  border-right: 1px solid var(--line);
+}
+.canvas-toolbar button:last-child { border-right: none; }
+.canvas-toolbar button.active { background: var(--ink); color: var(--paper); }
+.canvas-toolbar button:hover:not(.active) { background: var(--paper-2); }
+
+.canvas-info {
+  position: absolute;
+  bottom: 20px;
+  left: 20px;
+  display: flex;
+  gap: 12px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  z-index: 5;
+}
+.canvas-info .chip {
+  padding: 6px 10px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+
+.canvas-zoom {
+  position: absolute;
+  bottom: 20px;
+  right: 20px;
+  display: flex;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  z-index: 5;
+}
+.canvas-zoom button {
+  width: 28px; height: 28px;
+  display: flex; align-items: center; justify-content: center;
+  border-right: 1px solid var(--line);
+  font-family: var(--mono);
+}
+.canvas-zoom button:last-child { border-right: none; }
+.canvas-zoom button:hover { background: var(--ink); color: var(--paper); }
+.canvas-zoom .z-val {
+  padding: 0 12px;
+  display: flex; align-items: center;
+  font-family: var(--mono);
+  font-size: 10px;
+  border-right: 1px solid var(--line);
+  min-width: 52px;
+  justify-content: center;
+}
+
+/* Transport / timeline */
+.transport {
+  position: absolute;
+  bottom: 60px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: stretch;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  z-index: 5;
+  min-width: 380px;
+}
+.transport .play {
+  width: 36px;
+  display: flex; align-items: center; justify-content: center;
+  border-right: 1px solid var(--line);
+}
+.transport .play:hover { background: var(--ink); color: var(--paper); }
+.transport .time {
+  padding: 0 12px;
+  display: flex; align-items: center;
+  font-family: var(--mono);
+  font-size: 10px;
+  border-right: 1px solid var(--line);
+  min-width: 90px;
+  font-variant-numeric: tabular-nums;
+}
+.transport .scrub-wrap {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+}
+.transport input[type="range"].scrub {
+  flex: 1;
+}
+
+/* -------- Right panel -------- */
+.sidebar-right {
+  grid-area: right;
+  border-left: 1px solid var(--line);
+  overflow-y: auto;
+  background: var(--paper);
+}
+
+/* Layers list */
+.layers {
+  display: flex;
+  flex-direction: column;
+}
+.layer {
+  border-bottom: 1px solid var(--rule);
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  user-select: none;
+}
+.layer.selected { background: var(--ink); color: var(--paper); }
+.layer .dot {
+  width: 10px; height: 10px;
+  border: 1px solid currentColor;
+  flex-shrink: 0;
+}
+.layer.enabled .dot { background: currentColor; }
+.layer .name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.layer .del {
+  opacity: 0.5;
+}
+.layer:hover .del { opacity: 1; }
+.layer.empty {
+  color: rgba(10,10,11,0.4);
+  justify-content: center;
+  padding: 24px 14px;
+  cursor: default;
+  font-size: 10px;
+}
+
+/* Controls */
+.control {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.control:last-child { border-bottom: none; }
+.control-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.control-head .val {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.7;
+}
+
+/* Inputs */
+input[type="range"] {
+  -webkit-appearance: none;
+  width: 100%;
+  height: 18px;
+  background: transparent;
+  cursor: pointer;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 2px;
+  background: var(--ink);
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 10px;
+  height: 14px;
+  background: var(--ink);
+  margin-top: -6px;
+  border-radius: 0;
+}
+input[type="range"]::-moz-range-track { height: 2px; background: var(--ink); }
+input[type="range"]::-moz-range-thumb { width: 10px; height: 14px; background: var(--ink); border: none; border-radius: 0; }
+
+input[type="text"], input[type="number"], select, textarea {
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  font-family: var(--mono);
+  font-size: 11px;
+}
+input[type="text"]:focus, input[type="number"]:focus, select:focus, textarea:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+
+input[type="color"] {
+  width: 100%;
+  height: 28px;
+  border: 1px solid var(--line);
+  background: none;
+  cursor: pointer;
+  padding: 2px;
+}
+
+/* Button row */
+.btn-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.btn {
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+}
+.btn:hover { background: var(--ink); color: var(--paper); }
+.btn.active { background: var(--ink); color: var(--paper); }
+.btn.accent { background: var(--accent); color: var(--paper); border-color: var(--accent); }
+.btn.accent:hover { background: var(--ink); border-color: var(--ink); }
+.btn.block { flex: 1 0 100%; }
+
+/* Segmented */
+.segment {
+  display: flex;
+  border: 1px solid var(--line);
+}
+.segment button {
+  flex: 1;
+  padding: 6px 4px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border-right: 1px solid var(--line);
+}
+.segment button:last-child { border-right: none; }
+.segment button.active { background: var(--ink); color: var(--paper); }
+
+/* Swatch grid */
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 4px;
+}
+.swatch {
+  aspect-ratio: 1;
+  border: 1px solid var(--line);
+  cursor: pointer;
+}
+.swatch.selected { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Status bar */
+.status {
+  grid-area: status;
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
+  gap: 16px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: var(--paper);
+}
+.status .item { opacity: 0.6; }
+.status .item strong { opacity: 1; font-weight: 500; }
+.status .spacer { flex: 1; }
+.status .pulse {
+  width: 6px; height: 6px; background: var(--accent);
+  animation: pulse 1.5s ease-in-out infinite;
+}
+@keyframes pulse { 0%,100% { opacity: 0.3; } 50% { opacity: 1; } }
+
+/* Modal */
+.modal-backdrop {
+  position: fixed; inset: 0;
+  background: rgba(10,10,11,0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+.modal {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  box-shadow: 8px 8px 0 var(--ink);
+  min-width: 420px;
+  max-width: 90vw;
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+}
+.modal-head {
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.modal-body { padding: 18px; overflow-y: auto; }
+.modal-foot {
+  border-top: 1px solid var(--line);
+  padding: 12px 18px;
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+/* Tweaks panel */
+.tweaks {
+  position: fixed;
+  right: 16px;
+  bottom: 60px;
+  width: 280px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  box-shadow: 6px 6px 0 var(--ink);
+  z-index: 90;
+  font-family: var(--mono);
+}
+.tweaks-head {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  display: flex;
+  justify-content: space-between;
+}
+.tweaks-body { padding: 12px 14px; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: var(--paper); border-left: 1px solid var(--rule); }
+::-webkit-scrollbar-thumb { background: var(--ink); }
+
+/* Upload dropzone */
+.dropzone {
+  border: 1.5px dashed var(--line);
+  padding: 20px;
+  text-align: center;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  opacity: 0.7;
+}
+.dropzone:hover { opacity: 1; background: var(--paper-2); }
+
+/* drag handle for layers */
+.layer .grip {
+  cursor: grab;
+  opacity: 0.35;
+  font-size: 11px;
+  padding-right: 2px;
+  flex-shrink: 0;
+}
+.layer:hover .grip { opacity: 0.7; }
+.layer.drag-over { outline: 2px solid var(--accent); }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/gif.js@0.2.0/dist/gif.js"></script>
+<script>
+/* =============================================================
+   EFFECT DEFINITIONS
+   Each effect has:
+     id, name, category, params (with default + range), 
+     build(params, idx) -> { filter: string, transform: string, cssFilter: string, 
+                              defs: svgString, wrapperStyle: {}, logoStyle: {} }
+   Effects are stackable. Rendering is composited via SVG <filter> chains
+   + CSS transforms + blend-mode overlays.
+   ============================================================= */
+
+const EFFECTS = {
+  /* ---------- COLOR / FILL ---------- */
+  fill: {
+    id: 'fill', name: 'Solid Fill', cat: 'color',
+    params: { color: { type: 'color', default: '#0A0A0B' } },
+    apply: (p, st) => { st.fillColor = p.color; }
+  },
+  gradient: {
+    id: 'gradient', name: 'Gradient', cat: 'color',
+    params: {
+      from: { type: 'color', default: '#FF3B00' },
+      to: { type: 'color', default: '#0A0A0B' },
+      angle: { type: 'range', min: 0, max: 360, default: 45, unit: '°' },
+      stops: { type: 'select', options: ['2', '3', '4'], default: '2' },
+      mid: { type: 'color', default: '#FFD600' }
+    },
+    apply: (p, st, idx) => {
+      const gid = `grad-${idx}`;
+      const stopsCount = parseInt(p.stops);
+      let stops = `<stop offset="0%" stop-color="${p.from}"/>`;
+      if (stopsCount >= 3) stops += `<stop offset="50%" stop-color="${p.mid}"/>`;
+      stops += `<stop offset="100%" stop-color="${p.to}"/>`;
+      st.defs.push(`<linearGradient id="${gid}" gradientTransform="rotate(${p.angle} 0.5 0.5)">${stops}</linearGradient>`);
+      st.fillColor = `url(#${gid})`;
+    }
+  },
+  duotone: {
+    id: 'duotone', name: 'Duotone', cat: 'color',
+    params: {
+      light: { type: 'color', default: '#FF3B00' },
+      dark: { type: 'color', default: '#0A0A0B' },
+      mix: { type: 'range', min: 0, max: 100, default: 50, unit: '%' }
+    },
+    apply: (p, st) => {
+      st.fillColor = p.dark;
+      st.overlays.push({ type: 'fill-overlay', color: p.light, opacity: p.mix/100, blend: 'screen' });
+    }
+  },
+  invert: {
+    id: 'invert', name: 'Invert', cat: 'color',
+    params: { amount: { type: 'range', min: 0, max: 100, default: 100, unit: '%' } },
+    apply: (p, st) => { st.cssFilters.push(`invert(${p.amount}%)`); }
+  },
+  hue: {
+    id: 'hue', name: 'Hue Shift', cat: 'color',
+    params: { shift: { type: 'range', min: 0, max: 360, default: 90, unit: '°' }, sat: { type: 'range', min: 0, max: 300, default: 150, unit: '%' } },
+    apply: (p, st) => { st.cssFilters.push(`hue-rotate(${p.shift}deg) saturate(${p.sat}%)`); }
+  },
+
+  /* ---------- STROKE / OUTLINE ---------- */
+  outline: {
+    id: 'outline', name: 'Outline', cat: 'stroke',
+    params: {
+      color: { type: 'color', default: '#0A0A0B' },
+      width: { type: 'range', min: 1, max: 40, default: 6 },
+      style: { type: 'select', options: ['solid', 'dashed', 'dotted'], default: 'solid' },
+      dash: { type: 'range', min: 2, max: 60, default: 12 }
+    },
+    apply: (p, st) => {
+      st.strokeColor = p.color;
+      st.strokeWidth = p.width;
+      if (p.style === 'dashed') st.strokeDasharray = `${p.dash} ${p.dash}`;
+      else if (p.style === 'dotted') st.strokeDasharray = `0 ${p.dash}`;
+      st.strokeLinecap = p.style === 'dotted' ? 'round' : 'butt';
+      st.fillNone = true;
+    }
+  },
+  offsetStroke: {
+    id: 'offsetStroke', name: 'Offset Stroke', cat: 'stroke',
+    params: {
+      color: { type: 'color', default: '#FF3B00' },
+      dx: { type: 'range', min: -40, max: 40, default: 12 },
+      dy: { type: 'range', min: -40, max: 40, default: 12 }
+    },
+    apply: (p, st) => {
+      st.shadows.push(`${p.dx}px ${p.dy}px 0 ${p.color}`);
+    }
+  },
+
+  /* ---------- GLOW / BLUR / SHADOW ---------- */
+  blur: {
+    id: 'blur', name: 'Blur', cat: 'glow',
+    params: { amount: { type: 'range', min: 0, max: 40, default: 4, unit: 'px' } },
+    apply: (p, st) => { st.cssFilters.push(`blur(${p.amount}px)`); }
+  },
+  glow: {
+    id: 'glow', name: 'Glow', cat: 'glow',
+    params: {
+      color: { type: 'color', default: '#FF3B00' },
+      size: { type: 'range', min: 0, max: 60, default: 16 },
+      intensity: { type: 'range', min: 0, max: 100, default: 80, unit: '%' }
+    },
+    apply: (p, st) => {
+      const alpha = p.intensity / 100;
+      st.shadows.push(`0 0 ${p.size*0.5}px ${hexA(p.color, alpha)}`);
+      st.shadows.push(`0 0 ${p.size}px ${hexA(p.color, alpha*0.8)}`);
+      st.shadows.push(`0 0 ${p.size*1.8}px ${hexA(p.color, alpha*0.5)}`);
+    }
+  },
+  shadow: {
+    id: 'shadow', name: 'Drop Shadow', cat: 'glow',
+    params: {
+      color: { type: 'color', default: '#0A0A0B' },
+      dx: { type: 'range', min: -40, max: 40, default: 8 },
+      dy: { type: 'range', min: -40, max: 40, default: 8 },
+      blur: { type: 'range', min: 0, max: 40, default: 0 },
+      opacity: { type: 'range', min: 0, max: 100, default: 100, unit: '%' }
+    },
+    apply: (p, st) => {
+      st.shadows.push(`${p.dx}px ${p.dy}px ${p.blur}px ${hexA(p.color, p.opacity/100)}`);
+    }
+  },
+  innerShadow: {
+    id: 'innerShadow', name: 'Inner Shadow', cat: 'glow',
+    params: {
+      color: { type: 'color', default: '#FF3B00' },
+      blur: { type: 'range', min: 0, max: 30, default: 8 }
+    },
+    apply: (p, st, idx) => {
+      const fid = `inner-${idx}`;
+      st.defs.push(`<filter id="${fid}">
+        <feGaussianBlur in="SourceAlpha" stdDeviation="${p.blur}"/>
+        <feOffset dx="0" dy="0" result="offsetblur"/>
+        <feFlood flood-color="${p.color}"/>
+        <feComposite in2="offsetblur" operator="in"/>
+        <feComposite in2="SourceAlpha" operator="arithmetic" k2="-1" k3="1"/>
+        <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>`);
+      st.svgFilters.push(fid);
+    }
+  },
+
+  /* ---------- DISTORTION / WARP ---------- */
+  skew: {
+    id: 'skew', name: 'Skew', cat: 'distort',
+    params: {
+      x: { type: 'range', min: -60, max: 60, default: 20, unit: '°' },
+      y: { type: 'range', min: -60, max: 60, default: 0, unit: '°' }
+    },
+    apply: (p, st) => { st.transforms.push(`skew(${p.x}deg, ${p.y}deg)`); }
+  },
+  scale: {
+    id: 'scale', name: 'Scale / Squash', cat: 'distort',
+    params: {
+      x: { type: 'range', min: 0.1, max: 3, step: 0.01, default: 1 },
+      y: { type: 'range', min: 0.1, max: 3, step: 0.01, default: 1 }
+    },
+    apply: (p, st) => { st.transforms.push(`scale(${p.x}, ${p.y})`); }
+  },
+  wobble: {
+    id: 'wobble', name: 'Wobble (Warp)', cat: 'distort',
+    params: {
+      freq: { type: 'range', min: 0.001, max: 0.1, step: 0.001, default: 0.02 },
+      scale: { type: 'range', min: 0, max: 80, default: 16 },
+      octaves: { type: 'range', min: 1, max: 5, default: 2 }
+    },
+    apply: (p, st, idx) => {
+      const fid = `wobble-${idx}`;
+      st.defs.push(`<filter id="${fid}" x="-20%" y="-20%" width="140%" height="140%">
+        <feTurbulence type="fractalNoise" baseFrequency="${p.freq}" numOctaves="${p.octaves}" seed="2"/>
+        <feDisplacementMap in="SourceGraphic" scale="${p.scale}"/>
+      </filter>`);
+      st.svgFilters.push(fid);
+    }
+  },
+  liquify: {
+    id: 'liquify', name: 'Liquify', cat: 'distort',
+    params: {
+      freq: { type: 'range', min: 0.001, max: 0.05, step: 0.001, default: 0.008 },
+      scale: { type: 'range', min: 0, max: 200, default: 60 }
+    },
+    apply: (p, st, idx) => {
+      const fid = `liquify-${idx}`;
+      st.defs.push(`<filter id="${fid}" x="-30%" y="-30%" width="160%" height="160%">
+        <feTurbulence type="fractalNoise" baseFrequency="${p.freq}" numOctaves="1" seed="5"/>
+        <feGaussianBlur stdDeviation="3"/>
+        <feDisplacementMap in="SourceGraphic" scale="${p.scale}"/>
+      </filter>`);
+      st.svgFilters.push(fid);
+    }
+  },
+  squeeze: {
+    id: 'squeeze', name: 'Squeeze', cat: 'distort',
+    params: {
+      amount: { type: 'range', min: -60, max: 60, default: 20, unit: 'px' }
+    },
+    apply: (p, st, idx) => {
+      const fid = `squeeze-${idx}`;
+      st.defs.push(`<filter id="${fid}">
+        <feTurbulence type="turbulence" baseFrequency="0.005 0.01" numOctaves="1"/>
+        <feDisplacementMap in="SourceGraphic" scale="${p.amount}" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>`);
+      st.svgFilters.push(fid);
+    }
+  },
+
+  /* ---------- GLITCH / NOISE ---------- */
+  rgbSplit: {
+    id: 'rgbSplit', name: 'RGB Split', cat: 'glitch',
+    params: {
+      amount: { type: 'range', min: 0, max: 40, default: 8 },
+      angle: { type: 'range', min: 0, max: 360, default: 0, unit: '°' }
+    },
+    apply: (p, st, idx) => {
+      const fid = `rgb-${idx}`;
+      const rad = p.angle * Math.PI / 180;
+      const dx = Math.cos(rad) * p.amount;
+      const dy = Math.sin(rad) * p.amount;
+      st.defs.push(`<filter id="${fid}">
+        <feOffset in="SourceGraphic" dx="${-dx}" dy="${-dy}" result="r"/>
+        <feColorMatrix in="r" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="rred"/>
+        <feOffset in="SourceGraphic" dx="${dx}" dy="${dy}" result="b"/>
+        <feColorMatrix in="b" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="bblue"/>
+        <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="ggreen"/>
+        <feBlend in="rred" in2="ggreen" mode="screen" result="rg"/>
+        <feBlend in="rg" in2="bblue" mode="screen"/>
+      </filter>`);
+      st.svgFilters.push(fid);
+    }
+  },
+  noise: {
+    id: 'noise', name: 'Noise', cat: 'glitch',
+    params: {
+      amount: { type: 'range', min: 0, max: 100, default: 30, unit: '%' },
+      freq: { type: 'range', min: 0.1, max: 5, step: 0.1, default: 1.5 }
+    },
+    apply: (p, st, idx) => {
+      const fid = `noise-${idx}`;
+      st.defs.push(`<filter id="${fid}">
+        <feTurbulence type="fractalNoise" baseFrequency="${p.freq}" numOctaves="2" seed="7" result="n"/>
+        <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 ${p.amount/100} 0" result="nn"/>
+        <feComposite in="nn" in2="SourceGraphic" operator="in" result="no"/>
+        <feBlend in="SourceGraphic" in2="no" mode="multiply"/>
+      </filter>`);
+      st.svgFilters.push(fid);
+    }
+  },
+  pixelate: {
+    id: 'pixelate', name: 'Pixelate', cat: 'glitch',
+    params: { size: { type: 'range', min: 2, max: 40, default: 8, unit: 'px' } },
+    apply: (p, st, idx) => {
+      const fid = `pix-${idx}`;
+      const s = p.size;
+      st.defs.push(`<filter id="${fid}" x="0" y="0" width="1" height="1">
+        <feFlood x="${s/2-0.5}" y="${s/2-0.5}" width="1" height="1"/>
+        <feComposite width="${s}" height="${s}"/>
+        <feTile result="a"/>
+        <feComposite in="SourceGraphic" in2="a" operator="in"/>
+        <feMorphology operator="dilate" radius="${s/2}"/>
+      </filter>`);
+      st.svgFilters.push(fid);
+    }
+  },
+  scanlines: {
+    id: 'scanlines', name: 'Scanlines', cat: 'glitch',
+    params: {
+      gap: { type: 'range', min: 2, max: 20, default: 4 },
+      opacity: { type: 'range', min: 0, max: 100, default: 40, unit: '%' }
+    },
+    apply: (p, st) => {
+      st.overlays.push({ type: 'scanlines', gap: p.gap, opacity: p.opacity/100 });
+    }
+  },
+  slice: {
+    id: 'slice', name: 'Slice Glitch', cat: 'glitch',
+    params: {
+      slices: { type: 'range', min: 2, max: 20, default: 6 },
+      offset: { type: 'range', min: 0, max: 40, default: 12 }
+    },
+    apply: (p, st) => {
+      st.overlays.push({ type: 'slice-glitch', slices: p.slices, offset: p.offset });
+    }
+  },
+
+  /* ---------- REPEAT / KALEIDOSCOPE ---------- */
+  tile: {
+    id: 'tile', name: 'Tile Repeat', cat: 'repeat',
+    params: {
+      cols: { type: 'range', min: 1, max: 12, default: 3 },
+      rows: { type: 'range', min: 1, max: 12, default: 3 },
+      gap: { type: 'range', min: 0, max: 40, default: 0, unit: 'px' }
+    },
+    apply: (p, st) => {
+      st.tile = { cols: p.cols, rows: p.rows, gap: p.gap };
+    }
+  },
+  mirror: {
+    id: 'mirror', name: 'Mirror', cat: 'repeat',
+    params: { axis: { type: 'select', options: ['horizontal', 'vertical', 'both'], default: 'horizontal' } },
+    apply: (p, st) => { st.mirror = p.axis; }
+  },
+  kaleido: {
+    id: 'kaleido', name: 'Kaleidoscope', cat: 'repeat',
+    params: { segments: { type: 'range', min: 2, max: 12, default: 6 } },
+    apply: (p, st) => { st.kaleido = p.segments; }
+  },
+  echo: {
+    id: 'echo', name: 'Echo Trail', cat: 'repeat',
+    params: {
+      copies: { type: 'range', min: 2, max: 12, default: 5 },
+      offsetX: { type: 'range', min: -40, max: 40, default: 8 },
+      offsetY: { type: 'range', min: -40, max: 40, default: 8 },
+      fade: { type: 'range', min: 0, max: 100, default: 30, unit: '%' }
+    },
+    apply: (p, st) => { st.echo = { copies: p.copies, dx: p.offsetX, dy: p.offsetY, fade: p.fade/100 }; }
+  },
+
+  /* ---------- 3D / PERSPECTIVE ---------- */
+  rotate3d: {
+    id: 'rotate3d', name: '3D Rotate', cat: '3d',
+    params: {
+      rx: { type: 'range', min: -90, max: 90, default: 20, unit: '°' },
+      ry: { type: 'range', min: -90, max: 90, default: -30, unit: '°' },
+      rz: { type: 'range', min: -180, max: 180, default: 0, unit: '°' }
+    },
+    apply: (p, st) => {
+      st.wrapperTransforms.push('perspective(900px)');
+      st.wrapperTransforms.push(`rotateX(${p.rx}deg) rotateY(${p.ry}deg) rotateZ(${p.rz}deg)`);
+    }
+  },
+  extrude: {
+    id: 'extrude', name: 'Extrude (3D)', cat: '3d',
+    params: {
+      depth: { type: 'range', min: 1, max: 40, default: 12 },
+      color: { type: 'color', default: '#FF3B00' },
+      dx: { type: 'range', min: -20, max: 20, default: 4 },
+      dy: { type: 'range', min: -20, max: 20, default: 4 }
+    },
+    apply: (p, st) => {
+      // Build a stack of shadows stepping away
+      for (let i = p.depth; i > 0; i--) {
+        st.shadows.push(`${i * p.dx/4}px ${i * p.dy/4}px 0 ${p.color}`);
+      }
+    }
+  },
+  isometric: {
+    id: 'isometric', name: 'Isometric', cat: '3d',
+    params: {},
+    apply: (p, st) => {
+      st.wrapperTransforms.push('rotateX(60deg) rotateZ(-45deg)');
+    }
+  },
+
+  /* ---------- TEXTURE / HALFTONE ---------- */
+  halftone: {
+    id: 'halftone', name: 'Halftone', cat: 'texture',
+    params: {
+      size: { type: 'range', min: 2, max: 30, default: 6 },
+      threshold: { type: 'range', min: 0, max: 100, default: 50, unit: '%' }
+    },
+    apply: (p, st, idx) => {
+      const fid = `halftone-${idx}`;
+      st.defs.push(`<filter id="${fid}">
+        <feImage href="data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${p.size}' height='${p.size}'><circle cx='${p.size/2}' cy='${p.size/2}' r='${p.size/2 * p.threshold/100}' fill='black'/></svg>`)}" x="0" y="0" width="${p.size}" height="${p.size}" result="dot"/>
+        <feTile in="dot" result="tiled"/>
+        <feComposite in="SourceGraphic" in2="tiled" operator="in"/>
+      </filter>`);
+      st.svgFilters.push(fid);
+    }
+  },
+  grain: {
+    id: 'grain', name: 'Grain', cat: 'texture',
+    params: {
+      amount: { type: 'range', min: 0, max: 100, default: 40, unit: '%' },
+      freq: { type: 'range', min: 0.3, max: 3, step: 0.1, default: 0.9 }
+    },
+    apply: (p, st) => { st.overlays.push({ type: 'grain', amount: p.amount/100, freq: p.freq }); }
+  },
+  stripes: {
+    id: 'stripes', name: 'Stripes', cat: 'texture',
+    params: {
+      width: { type: 'range', min: 2, max: 40, default: 8 },
+      angle: { type: 'range', min: 0, max: 180, default: 45, unit: '°' },
+      color: { type: 'color', default: '#F2F2EF' }
+    },
+    apply: (p, st, idx) => {
+      const pid = `stripes-${idx}`;
+      st.defs.push(`<pattern id="${pid}" width="${p.width*2}" height="${p.width*2}" patternTransform="rotate(${p.angle})" patternUnits="userSpaceOnUse">
+        <rect width="${p.width*2}" height="${p.width*2}" fill="${st.fillColor || '#0A0A0B'}"/>
+        <rect width="${p.width}" height="${p.width*2}" fill="${p.color}"/>
+      </pattern>`);
+      st.fillColor = `url(#${pid})`;
+    }
+  },
+  dots: {
+    id: 'dots', name: 'Dot Pattern', cat: 'texture',
+    params: {
+      size: { type: 'range', min: 2, max: 20, default: 4 },
+      gap: { type: 'range', min: 4, max: 40, default: 12 },
+      color: { type: 'color', default: '#F2F2EF' }
+    },
+    apply: (p, st, idx) => {
+      const pid = `dots-${idx}`;
+      st.defs.push(`<pattern id="${pid}" width="${p.gap}" height="${p.gap}" patternUnits="userSpaceOnUse">
+        <rect width="${p.gap}" height="${p.gap}" fill="${st.fillColor || '#0A0A0B'}"/>
+        <circle cx="${p.gap/2}" cy="${p.gap/2}" r="${p.size/2}" fill="${p.color}"/>
+      </pattern>`);
+      st.fillColor = `url(#${pid})`;
+    }
+  },
+
+  /* ---------- MASK / CLIP ---------- */
+  maskImage: {
+    id: 'maskImage', name: 'Image Mask', cat: 'mask',
+    params: {
+      scale: { type: 'range', min: 0.5, max: 4, step: 0.1, default: 1.5 }
+    },
+    apply: (p, st) => { /* visual via container behind logo */ st.maskMode = true; }
+  },
+
+  /* ---------- ANIMATION ---------- */
+  rotate: {
+    id: 'rotate', name: 'Rotate', cat: 'anim',
+    params: {
+      speed: { type: 'range', min: 0.1, max: 10, step: 0.1, default: 1 },
+      direction: { type: 'select', options: ['cw', 'ccw'], default: 'cw' }
+    },
+    apply: (p, st) => {
+      st.animations.push({ name: 'spin', duration: 5/p.speed, timing: 'linear', direction: p.direction });
+    }
+  },
+  pulse: {
+    id: 'pulse', name: 'Pulse', cat: 'anim',
+    params: {
+      speed: { type: 'range', min: 0.1, max: 5, step: 0.1, default: 1 },
+      min: { type: 'range', min: 0.5, max: 1, step: 0.01, default: 0.9 },
+      max: { type: 'range', min: 1, max: 1.6, step: 0.01, default: 1.1 }
+    },
+    apply: (p, st) => { st.animations.push({ name: 'pulse', duration: 1/p.speed, min: p.min, max: p.max }); }
+  },
+  bounce: {
+    id: 'bounce', name: 'Bounce', cat: 'anim',
+    params: {
+      speed: { type: 'range', min: 0.1, max: 5, step: 0.1, default: 1 },
+      height: { type: 'range', min: 4, max: 60, default: 20 }
+    },
+    apply: (p, st) => { st.animations.push({ name: 'bounce', duration: 1/p.speed, height: p.height }); }
+  },
+  shake: {
+    id: 'shake', name: 'Shake', cat: 'anim',
+    params: {
+      speed: { type: 'range', min: 0.1, max: 10, step: 0.1, default: 5 },
+      amount: { type: 'range', min: 1, max: 40, default: 8 }
+    },
+    apply: (p, st) => { st.animations.push({ name: 'shake', duration: 0.3/p.speed, amount: p.amount }); }
+  },
+  wobbleAnim: {
+    id: 'wobbleAnim', name: 'Wobble', cat: 'anim',
+    params: {
+      speed: { type: 'range', min: 0.1, max: 5, step: 0.1, default: 1 },
+      amount: { type: 'range', min: 1, max: 30, default: 8, unit: '°' }
+    },
+    apply: (p, st) => { st.animations.push({ name: 'wobble', duration: 2/p.speed, amount: p.amount }); }
+  },
+  glitchAnim: {
+    id: 'glitchAnim', name: 'Glitch FX', cat: 'anim',
+    params: {
+      speed: { type: 'range', min: 0.1, max: 5, step: 0.1, default: 2 }
+    },
+    apply: (p, st) => { st.animations.push({ name: 'glitchAnim', duration: 1/p.speed }); }
+  },
+
+  /* ---------- PARTICLES / TRAILS ---------- */
+  particles: {
+    id: 'particles', name: 'Particles', cat: 'particles',
+    params: {
+      count: { type: 'range', min: 10, max: 200, default: 60 },
+      color: { type: 'color', default: '#0A0A0B' },
+      size: { type: 'range', min: 1, max: 12, default: 3 },
+      speed: { type: 'range', min: 0.1, max: 3, step: 0.1, default: 1 }
+    },
+    apply: (p, st) => { st.particles = p; }
+  },
+
+  /* ---------- TYPOGRAPHY LOCKUP ---------- */
+  lockup: {
+    id: 'lockup', name: 'Lockup Text', cat: 'type',
+    params: {
+      text: { type: 'text', default: 'ONE O ONE' },
+      position: { type: 'select', options: ['above', 'below', 'left', 'right'], default: 'below' },
+      size: { type: 'range', min: 8, max: 80, default: 16, unit: 'px' },
+      weight: { type: 'select', options: ['300', '400', '500', '600', '700', '900'], default: '500' },
+      tracking: { type: 'range', min: -4, max: 20, default: 4 },
+      font: { type: 'select', options: ['sans', 'mono', 'serif'], default: 'mono' }
+    },
+    apply: (p, st) => { st.lockup = p; }
+  }
+};
+
+const CATEGORIES = {
+  color:     { name: 'Color / Fill' },
+  stroke:    { name: 'Stroke / Outline' },
+  glow:      { name: 'Glow / Shadow' },
+  distort:   { name: 'Distort / Warp' },
+  glitch:    { name: 'Glitch / Noise' },
+  repeat:    { name: 'Repeat / Tile' },
+  '3d':      { name: '3D / Perspective' },
+  texture:   { name: 'Texture / Pattern' },
+  mask:      { name: 'Mask / Clip' },
+  anim:      { name: 'Animation' },
+  particles: { name: 'Particles' },
+  type:      { name: 'Typography' }
+};
+
+/* ---------- helpers ---------- */
+function hexA(hex, a) {
+  const h = hex.replace('#', '');
+  const r = parseInt(h.slice(0,2), 16);
+  const g = parseInt(h.slice(2,4), 16);
+  const b = parseInt(h.slice(4,6), 16);
+  return `rgba(${r},${g},${b},${a})`;
+}
+
+function defaultParams(effectId) {
+  const e = EFFECTS[effectId];
+  const p = {};
+  for (const k in e.params) p[k] = e.params[k].default;
+  return p;
+}
+
+function createLayer(effectId) {
+  return {
+    id: Math.random().toString(36).slice(2, 9),
+    effect: effectId,
+    enabled: true,
+    params: defaultParams(effectId)
+  };
+}
+
+window.EFFECTS = EFFECTS;
+window.CATEGORIES = CATEGORIES;
+window.hexA = hexA;
+window.defaultParams = defaultParams;
+window.createLayer = createLayer;
+</script>
+<script>
+/* =============================================================
+   PRESETS — one-click combos
+   ============================================================= */
+
+const PRESETS = [
+  {
+    id: 'og', name: 'Original',
+    layers: [{ effect: 'fill', params: { color: '#0A0A0B' } }]
+  },
+  {
+    id: 'ember', name: 'Ember',
+    layers: [
+      { effect: 'gradient', params: { from: '#FF3B00', to: '#FFD600', angle: 120, stops: '2', mid: '#FFD600' } },
+      { effect: 'glow', params: { color: '#FF3B00', size: 30, intensity: 80 } }
+    ]
+  },
+  {
+    id: 'chrome', name: 'Chrome',
+    layers: [
+      { effect: 'gradient', params: { from: '#E8E8E3', to: '#6B6B72', angle: 90, stops: '3', mid: '#FFFFFF' } },
+      { effect: 'shadow', params: { color: '#0A0A0B', dx: 0, dy: 4, blur: 12, opacity: 30 } }
+    ]
+  },
+  {
+    id: 'vhs', name: 'VHS',
+    layers: [
+      { effect: 'fill', params: { color: '#0A0A0B' } },
+      { effect: 'rgbSplit', params: { amount: 10, angle: 0 } },
+      { effect: 'scanlines', params: { gap: 3, opacity: 50 } },
+      { effect: 'noise', params: { amount: 25, freq: 1.2 } }
+    ]
+  },
+  {
+    id: 'risograph', name: 'Risograph',
+    layers: [
+      { effect: 'fill', params: { color: '#FF3B00' } },
+      { effect: 'offsetStroke', params: { color: '#0A43FF', dx: 6, dy: 6 } },
+      { effect: 'grain', params: { amount: 60, freq: 1.5 } }
+    ]
+  },
+  {
+    id: 'neon', name: 'Neon',
+    layers: [
+      { effect: 'fill', params: { color: '#F2F2EF' } },
+      { effect: 'outline', params: { color: '#FF00AA', width: 3, style: 'solid', dash: 12 } },
+      { effect: 'glow', params: { color: '#FF00AA', size: 40, intensity: 90 } }
+    ]
+  },
+  {
+    id: 'extrude', name: 'Extruded',
+    layers: [
+      { effect: 'fill', params: { color: '#FFD600' } },
+      { effect: 'extrude', params: { depth: 20, color: '#0A0A0B', dx: 4, dy: 4 } }
+    ]
+  },
+  {
+    id: 'liquid', name: 'Liquid',
+    layers: [
+      { effect: 'gradient', params: { from: '#0A43FF', to: '#00E0C6', angle: 135, stops: '3', mid: '#FF00AA' } },
+      { effect: 'liquify', params: { freq: 0.008, scale: 40 } }
+    ]
+  },
+  {
+    id: 'sketch', name: 'Wireframe',
+    layers: [
+      { effect: 'outline', params: { color: '#0A0A0B', width: 2, style: 'solid', dash: 12 } }
+    ]
+  },
+  {
+    id: 'dashed', name: 'Dashed',
+    layers: [
+      { effect: 'outline', params: { color: '#0A0A0B', width: 4, style: 'dashed', dash: 10 } }
+    ]
+  },
+  {
+    id: 'halftoneP', name: 'Halftone',
+    layers: [
+      { effect: 'fill', params: { color: '#0A0A0B' } },
+      { effect: 'halftone', params: { size: 8, threshold: 60 } }
+    ]
+  },
+  {
+    id: 'stripe', name: 'Stripes',
+    layers: [
+      { effect: 'fill', params: { color: '#0A0A0B' } },
+      { effect: 'stripes', params: { width: 6, angle: 45, color: '#FF3B00' } }
+    ]
+  },
+  {
+    id: 'kaleidoP', name: 'Kaleidoscope',
+    layers: [
+      { effect: 'gradient', params: { from: '#FF3B00', to: '#0A43FF', angle: 45, stops: '2', mid: '#FFD600' } },
+      { effect: 'kaleido', params: { segments: 6 } }
+    ]
+  },
+  {
+    id: 'echoP', name: 'Echo',
+    layers: [
+      { effect: 'fill', params: { color: '#0A0A0B' } },
+      { effect: 'echo', params: { copies: 6, offsetX: 10, offsetY: 10, fade: 30 } }
+    ]
+  },
+  {
+    id: 'pixelP', name: '8-Bit',
+    layers: [
+      { effect: 'fill', params: { color: '#0A0A0B' } },
+      { effect: 'pixelate', params: { size: 10 } }
+    ]
+  },
+  {
+    id: 'glitchP', name: 'Glitch',
+    layers: [
+      { effect: 'fill', params: { color: '#0A0A0B' } },
+      { effect: 'slice', params: { slices: 8, offset: 16 } },
+      { effect: 'rgbSplit', params: { amount: 6, angle: 0 } }
+    ]
+  },
+  {
+    id: 'iso', name: 'Isometric',
+    layers: [
+      { effect: 'fill', params: { color: '#0A0A0B' } },
+      { effect: 'isometric', params: {} },
+      { effect: 'extrude', params: { depth: 16, color: '#FF3B00', dx: -6, dy: 6 } }
+    ]
+  },
+  {
+    id: 'spinP', name: 'Spinning',
+    layers: [
+      { effect: 'fill', params: { color: '#0A0A0B' } },
+      { effect: 'rotate', params: { speed: 1, direction: 'cw' } }
+    ]
+  },
+  {
+    id: 'pulseP', name: 'Pulsing',
+    layers: [
+      { effect: 'fill', params: { color: '#FF3B00' } },
+      { effect: 'pulse', params: { speed: 1.2, min: 0.85, max: 1.15 } },
+      { effect: 'glow', params: { color: '#FF3B00', size: 30, intensity: 60 } }
+    ]
+  },
+  {
+    id: 'inverted', name: 'Inverted',
+    layers: [
+      { effect: 'fill', params: { color: '#F2F2EF' } },
+      { effect: 'outline', params: { color: '#0A0A0B', width: 2, style: 'solid', dash: 12 } }
+    ]
+  },
+  {
+    id: 'blur', name: 'Dreamy',
+    layers: [
+      { effect: 'gradient', params: { from: '#FF00AA', to: '#0A43FF', angle: 45, stops: '2', mid: '#FFD600' } },
+      { effect: 'blur', params: { amount: 6 } }
+    ]
+  },
+  {
+    id: 'dotsP', name: 'Dotted',
+    layers: [
+      { effect: 'fill', params: { color: '#FF3B00' } },
+      { effect: 'dots', params: { size: 6, gap: 16, color: '#F2F2EF' } }
+    ]
+  },
+  {
+    id: 'tiled', name: 'Tiled',
+    layers: [
+      { effect: 'fill', params: { color: '#0A0A0B' } },
+      { effect: 'tile', params: { cols: 3, rows: 3, gap: 8 } }
+    ]
+  },
+  {
+    id: 'perspP', name: 'Perspective',
+    layers: [
+      { effect: 'fill', params: { color: '#0A0A0B' } },
+      { effect: 'rotate3d', params: { rx: 30, ry: -40, rz: 0 } },
+      { effect: 'shadow', params: { color: '#0A0A0B', dx: 12, dy: 24, blur: 40, opacity: 40 } }
+    ]
+  }
+];
+
+window.PRESETS = PRESETS;
+</script>
+<script>
+/* =============================================================
+   COMPOSER — turns layer stack into SVG + CSS state
+   ============================================================= */
+
+const LOGO_PATHS = [
+  "M 105 260 L 105 180 L 180 130 L 255 130 L 255 400 L 180 400 L 180 210 Z",
+  "M 335 400 L 335 280 C 335 195 395 130 485 130 C 575 130 635 195 635 280 L 635 400 L 560 400 L 560 280 C 560 240 528 210 485 210 C 442 210 410 240 410 280 L 410 400 Z",
+  "M 690 260 L 690 180 L 765 130 L 840 130 L 840 400 L 765 400 L 765 210 Z"
+];
+const LOGO_VIEWBOX = "0 0 945 530";
+
+function newState() {
+  return {
+    defs: [],
+    svgFilters: [],
+    cssFilters: [],
+    transforms: [],
+    wrapperTransforms: [],
+    shadows: [],
+    overlays: [],
+    animations: [],
+    fillColor: '#0A0A0B',
+    strokeColor: null,
+    strokeWidth: 0,
+    strokeDasharray: null,
+    strokeLinecap: 'butt',
+    fillNone: false,
+    tile: null,
+    mirror: null,
+    kaleido: null,
+    echo: null,
+    particles: null,
+    lockup: null,
+    maskMode: false
+  };
+}
+
+function compose(layers, customLogo) {
+  const st = newState();
+  layers.forEach((l, i) => {
+    if (!l.enabled) return;
+    const e = EFFECTS[l.effect];
+    if (!e) return;
+    try { e.apply(l.params, st, i); } catch (err) { console.warn('effect error', l.effect, err); }
+  });
+  return st;
+}
+
+/* Render SVG content (paths only) into string given state */
+function renderSVGInner(st, customLogo) {
+  let inner = '';
+  if (customLogo && customLogo.type === 'svg') {
+    // Custom svg path(s) - inject raw
+    inner = customLogo.content;
+  } else {
+    const fill = st.fillNone ? 'none' : (st.fillColor || '#0A0A0B');
+    const stroke = st.strokeColor ? `stroke="${st.strokeColor}" stroke-width="${st.strokeWidth}" stroke-linejoin="round" stroke-linecap="${st.strokeLinecap}" ${st.strokeDasharray ? `stroke-dasharray="${st.strokeDasharray}"` : ''}` : '';
+    inner = LOGO_PATHS.map(d => `<path d="${d}" fill="${fill}" ${stroke}/>`).join('');
+  }
+  // svg filter
+  const filterAttr = st.svgFilters.length ? `filter="${st.svgFilters.map(f => `url(#${f})`).join(' ')}"` : '';
+  return `<g ${filterAttr}>${inner}</g>`;
+}
+
+function buildFullSVG(layers, opts = {}) {
+  const st = compose(layers);
+  const w = opts.width || 945;
+  const h = opts.height || 530;
+  const bg = opts.bg || 'transparent';
+  const inner = renderSVGInner(st);
+  const defs = `<defs>${st.defs.join('')}</defs>`;
+  const bgRect = bg !== 'transparent' ? `<rect width="100%" height="100%" fill="${bg}"/>` : '';
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${LOGO_VIEWBOX}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid meet">${defs}${bgRect}${inner}</svg>`;
+}
+
+window.compose = compose;
+window.buildFullSVG = buildFullSVG;
+window.LOGO_PATHS = LOGO_PATHS;
+window.LOGO_VIEWBOX = LOGO_VIEWBOX;
+window.renderSVGInner = renderSVGInner;
+</script>
+<script>
+/* exporter.js — export helpers */
+
+async function exportPNG(svgString, width, height, bg, filename = 'logo.png') {
+  const canvas = await svgToCanvas(svgString, width, height, bg);
+  canvas.toBlob(blob => downloadBlob(blob, filename), 'image/png');
+}
+
+async function exportJPG(svgString, width, height, bg, filename = 'logo.jpg') {
+  const solidBg = bg === 'transparent' ? '#ffffff' : bg;
+  const canvas = await svgToCanvas(svgString, width, height, solidBg);
+  canvas.toBlob(blob => downloadBlob(blob, filename), 'image/jpeg', 0.92);
+}
+
+function exportSVG(svgString, filename = 'logo.svg') {
+  const blob = new Blob([svgString], { type: 'image/svg+xml' });
+  downloadBlob(blob, filename);
+}
+
+async function svgToCanvas(svgString, width, height, bg) {
+  const blob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const img = new Image();
+  img.crossOrigin = 'anonymous';
+  await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = url; });
+  const canvas = document.createElement('canvas');
+  canvas.width = width; canvas.height = height;
+  const ctx = canvas.getContext('2d');
+  if (bg && bg !== 'transparent') {
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, width, height);
+  }
+  ctx.drawImage(img, 0, 0, width, height);
+  URL.revokeObjectURL(url);
+  return canvas;
+}
+
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 500);
+}
+
+/* Capture a DOM element as PNG via html-to-image-style approach using foreignObject -> canvas */
+async function captureStage(stageEl, width, height) {
+  // Use dom-to-image-esque approach: inline computed styles
+  // Simpler: rasterize via html2canvas substitute using SVG foreignObject
+  const clone = stageEl.cloneNode(true);
+  // Collect all stylesheet rules
+  const styles = Array.from(document.styleSheets).map(s => {
+    try { return Array.from(s.cssRules).map(r => r.cssText).join('\n'); }
+    catch { return ''; }
+  }).join('\n');
+  const wrapper = document.createElement('div');
+  wrapper.style.cssText = `width:${width}px;height:${height}px;`;
+  wrapper.appendChild(clone);
+  const foHtml = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">
+    <foreignObject width="100%" height="100%">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="width:${width}px;height:${height}px;">
+        <style>${styles}</style>
+        ${wrapper.innerHTML}
+      </div>
+    </foreignObject>
+  </svg>`;
+  return svgToCanvas(foHtml, width, height, null);
+}
+
+/* GIF export — captures frames over time and encodes using gif.js */
+async function exportGIF(stageEl, width, height, duration, fps, filename = 'logo.gif', onProgress) {
+  if (!window.GIF) throw new Error('gif.js not loaded');
+  const gif = new GIF({ workers: 2, quality: 10, width, height, workerScript: 'https://cdn.jsdelivr.net/npm/gif.js@0.2.0/dist/gif.worker.js' });
+  const totalFrames = Math.round(duration * fps);
+  const frameDelay = 1000 / fps;
+  for (let i = 0; i < totalFrames; i++) {
+    const canvas = await captureStage(stageEl, width, height);
+    gif.addFrame(canvas, { delay: frameDelay, copy: true });
+    if (onProgress) onProgress((i + 1) / totalFrames * 0.5);
+    await new Promise(r => setTimeout(r, frameDelay));
+  }
+  return new Promise((resolve) => {
+    gif.on('progress', p => onProgress && onProgress(0.5 + p * 0.5));
+    gif.on('finished', blob => { downloadBlob(blob, filename); resolve(); });
+    gif.render();
+  });
+}
+
+/* WebM export via MediaRecorder + canvas stream */
+async function exportWebM(stageEl, width, height, duration, fps, filename = 'logo.webm', onProgress) {
+  const canvas = document.createElement('canvas');
+  canvas.width = width; canvas.height = height;
+  const ctx = canvas.getContext('2d');
+  const stream = canvas.captureStream(fps);
+  const chunks = [];
+  const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm';
+  const recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 4_000_000 });
+  recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+  const done = new Promise(res => { recorder.onstop = () => res(); });
+  recorder.start();
+  const totalFrames = Math.round(duration * fps);
+  const frameMs = 1000 / fps;
+  for (let i = 0; i < totalFrames; i++) {
+    const frameCanvas = await captureStage(stageEl, width, height);
+    ctx.clearRect(0, 0, width, height);
+    ctx.drawImage(frameCanvas, 0, 0);
+    if (onProgress) onProgress((i + 1) / totalFrames);
+    await new Promise(r => setTimeout(r, frameMs));
+  }
+  recorder.stop();
+  await done;
+  const blob = new Blob(chunks, { type: mime });
+  downloadBlob(blob, filename);
+}
+
+/* Sprite sheet — N frames laid out horizontally */
+async function exportSprite(stageEl, width, height, frames, filename = 'logo-sprite.png', onProgress) {
+  const sheet = document.createElement('canvas');
+  sheet.width = width * frames;
+  sheet.height = height;
+  const ctx = sheet.getContext('2d');
+  const frameMs = 80;
+  for (let i = 0; i < frames; i++) {
+    const c = await captureStage(stageEl, width, height);
+    ctx.drawImage(c, i * width, 0);
+    if (onProgress) onProgress((i + 1) / frames);
+    await new Promise(r => setTimeout(r, frameMs));
+  }
+  sheet.toBlob(blob => downloadBlob(blob, filename), 'image/png');
+}
+
+window.exporter = { exportPNG, exportJPG, exportSVG, exportGIF, exportWebM, exportSprite, captureStage, downloadBlob };
+</script>
+<script type="text/babel">
+/* Stage.jsx — renders the logo with all composed effects */
+const { useState, useEffect, useMemo, useRef } = React;
+
+function Stage({ layers, bg, bgColor, bgGradient, bgImage, width, height, playing, customLogo }) {
+  const st = useMemo(() => compose(layers), [layers]);
+
+  // Build CSS filter string from cssFilters
+  const cssFilter = st.cssFilters.join(' ');
+
+  // Build transform string
+  const logoTransform = st.transforms.join(' ');
+  const wrapperTransform = st.wrapperTransforms.join(' ');
+
+  // Build shadow for drop-shadow via filter (so works with SVG)
+  const dropShadowFilter = st.shadows.map(s => {
+    // parse "dx dy blur color"
+    const match = s.match(/(-?[\d.]+)px\s+(-?[\d.]+)px\s+([\d.]+)px\s+(.+)/);
+    if (!match) return '';
+    const [, dx, dy, blur, color] = match;
+    return `drop-shadow(${dx}px ${dy}px ${blur}px ${color})`;
+  }).join(' ');
+
+  const combinedCssFilter = [cssFilter, dropShadowFilter].filter(Boolean).join(' ');
+
+  // Build SVG content
+  const svgInner = renderSVGInner(st, customLogo);
+  const defsHtml = st.defs.join('');
+
+  // Animation CSS
+  const animStyles = useMemo(() => {
+    if (!playing) return '';
+    return st.animations.map((a, i) => {
+      if (a.name === 'spin') {
+        return `@keyframes spin { to { transform: rotate(${a.direction === 'ccw' ? '-' : ''}360deg); } }`;
+      } else if (a.name === 'pulse') {
+        return `@keyframes pulse { 0%,100% { transform: scale(${a.min}); } 50% { transform: scale(${a.max}); } }`;
+      } else if (a.name === 'bounce') {
+        return `@keyframes bounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-${a.height}px); } }`;
+      } else if (a.name === 'shake') {
+        return `@keyframes shake { 0%,100% { transform: translate(0); } 25% { transform: translate(-${a.amount}px, ${a.amount/2}px); } 50% { transform: translate(${a.amount}px, -${a.amount/2}px); } 75% { transform: translate(-${a.amount/2}px, -${a.amount}px); } }`;
+      } else if (a.name === 'wobble') {
+        return `@keyframes wobble { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-${a.amount}deg); } 75% { transform: rotate(${a.amount}deg); } }`;
+      } else if (a.name === 'glitchAnim') {
+        return `@keyframes glitchAnim { 
+          0%,100% { transform: translate(0); filter: none; }
+          20% { transform: translate(-4px, 2px); filter: hue-rotate(90deg); }
+          40% { transform: translate(4px, -2px); filter: hue-rotate(-90deg); }
+          60% { transform: translate(-2px, -4px); filter: none; }
+          80% { transform: translate(2px, 4px); filter: hue-rotate(180deg); }
+        }`;
+      }
+      return '';
+    }).join('\n');
+  }, [st.animations, playing]);
+
+  const animName = playing ? st.animations.map(a => `${a.name} ${a.duration}s infinite ${a.timing || 'ease-in-out'}`).join(', ') : 'none';
+
+  // Background
+  let bgStyle = {};
+  if (bg === 'transparent') bgStyle = {};
+  else if (bg === 'solid') bgStyle = { background: bgColor };
+  else if (bg === 'gradient') bgStyle = { background: bgGradient };
+  else if (bg === 'image' && bgImage) bgStyle = { background: `url(${bgImage}) center/cover` };
+
+  // How many copies to render for tile/mirror/echo/kaleido
+  const renderLogo = () => (
+    <div className="logo-inner" style={{
+      transform: logoTransform,
+      filter: combinedCssFilter,
+      animation: animName,
+      transformOrigin: 'center',
+      width: '100%', height: '100%',
+      display: 'flex', alignItems: 'center', justifyContent: 'center'
+    }}>
+      <svg viewBox={LOGO_VIEWBOX}
+           style={{ width: '100%', height: '100%', overflow: 'visible' }}
+           dangerouslySetInnerHTML={{ __html: `<defs>${defsHtml}</defs>${svgInner}` }} />
+    </div>
+  );
+
+  // TILE
+  let body;
+  if (st.tile) {
+    const cells = [];
+    for (let r = 0; r < st.tile.rows; r++) {
+      for (let c = 0; c < st.tile.cols; c++) {
+        cells.push(
+          <div key={`${r}-${c}`} style={{ position: 'relative', overflow: 'hidden' }}>
+            {renderLogo()}
+          </div>
+        );
+      }
+    }
+    body = (
+      <div style={{
+        display: 'grid',
+        gridTemplateColumns: `repeat(${st.tile.cols}, 1fr)`,
+        gridTemplateRows: `repeat(${st.tile.rows}, 1fr)`,
+        gap: st.tile.gap,
+        width: '100%', height: '100%'
+      }}>{cells}</div>
+    );
+  } else if (st.mirror) {
+    const mirror = (sx, sy) => (
+      <div style={{ position: 'relative', transform: `scale(${sx}, ${sy})`, width: '100%', height: '100%' }}>
+        {renderLogo()}
+      </div>
+    );
+    if (st.mirror === 'horizontal') {
+      body = <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', width: '100%', height: '100%' }}>{mirror(1,1)}{mirror(-1,1)}</div>;
+    } else if (st.mirror === 'vertical') {
+      body = <div style={{ display: 'grid', gridTemplateRows: '1fr 1fr', width: '100%', height: '100%' }}>{mirror(1,1)}{mirror(1,-1)}</div>;
+    } else {
+      body = <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gridTemplateRows: '1fr 1fr', width: '100%', height: '100%' }}>
+        {mirror(1,1)}{mirror(-1,1)}{mirror(1,-1)}{mirror(-1,-1)}
+      </div>;
+    }
+  } else if (st.kaleido) {
+    const seg = st.kaleido;
+    body = (
+      <div style={{ position: 'relative', width: '100%', height: '100%' }}>
+        {Array.from({ length: seg }).map((_, i) => (
+          <div key={i} style={{
+            position: 'absolute', inset: 0,
+            transform: `rotate(${(360/seg)*i}deg) ${i % 2 ? 'scaleX(-1)' : ''}`,
+            transformOrigin: 'center',
+            clipPath: `polygon(50% 50%, ${50 + 50*Math.cos(-Math.PI/seg)}% ${50 + 50*Math.sin(-Math.PI/seg)}%, ${50 + 50*Math.cos(Math.PI/seg)}% ${50 + 50*Math.sin(Math.PI/seg)}%)`
+          }}>
+            {renderLogo()}
+          </div>
+        ))}
+      </div>
+    );
+  } else if (st.echo) {
+    const copies = [];
+    for (let i = st.echo.copies - 1; i >= 0; i--) {
+      const opacity = 1 - (i / st.echo.copies) * (1 - st.echo.fade);
+      copies.push(
+        <div key={i} style={{
+          position: 'absolute', inset: 0,
+          transform: `translate(${st.echo.dx * i}px, ${st.echo.dy * i}px)`,
+          opacity
+        }}>
+          {renderLogo()}
+        </div>
+      );
+    }
+    body = <div style={{ position: 'relative', width: '100%', height: '100%' }}>{copies}</div>;
+  } else {
+    body = renderLogo();
+  }
+
+  // Overlays
+  const overlayEls = st.overlays.map((o, i) => {
+    if (o.type === 'scanlines') {
+      return <div key={i} style={{
+        position: 'absolute', inset: 0, pointerEvents: 'none',
+        background: `repeating-linear-gradient(0deg, rgba(0,0,0,${o.opacity}) 0 1px, transparent 1px ${o.gap}px)`,
+        mixBlendMode: 'multiply'
+      }}/>;
+    } else if (o.type === 'grain') {
+      const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='${o.freq}' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(#g)' opacity='${o.amount}'/></svg>`;
+      return <div key={i} style={{
+        position: 'absolute', inset: 0, pointerEvents: 'none',
+        background: `url("data:image/svg+xml;utf8,${encodeURIComponent(svg)}")`,
+        mixBlendMode: 'multiply', opacity: o.amount
+      }}/>;
+    } else if (o.type === 'slice-glitch') {
+      const slices = [];
+      for (let j = 0; j < o.slices; j++) {
+        const top = (100 / o.slices) * j;
+        const h = 100 / o.slices;
+        const off = (Math.random() - 0.5) * 2 * o.offset;
+        slices.push(
+          <div key={j} style={{
+            position: 'absolute', left: 0, right: 0,
+            top: `${top}%`, height: `${h}%`,
+            overflow: 'hidden', transform: `translateX(${off}px)`
+          }}>
+            <div style={{ position: 'absolute', inset: 0, marginTop: `-${top}%`, height: `${100}%` }}>
+              {renderLogo()}
+            </div>
+          </div>
+        );
+      }
+      return <div key={i} style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>{slices}</div>;
+    } else if (o.type === 'fill-overlay') {
+      return <div key={i} style={{
+        position: 'absolute', inset: 0,
+        background: o.color, opacity: o.opacity, mixBlendMode: o.blend, pointerEvents: 'none'
+      }}/>;
+    }
+    return null;
+  });
+
+  // Particles
+  const particles = st.particles ? (
+    <Particles {...st.particles} playing={playing} />
+  ) : null;
+
+  // Lockup
+  const lockup = st.lockup ? <Lockup {...st.lockup} /> : null;
+
+  return (
+    <div className="canvas-wrap" style={{ width, height, position: 'relative', ...bgStyle }}>
+      <style>{animStyles}</style>
+      {bg === 'transparent' && <div className="canvas-bg-checker"/>}
+      <div style={{
+        position: 'absolute', inset: 0,
+        display: 'flex', flexDirection: st.lockup?.position === 'left' || st.lockup?.position === 'right' ? 'row' : 'column',
+        alignItems: 'center', justifyContent: 'center',
+        padding: '8%',
+        gap: 16
+      }}>
+        {st.lockup?.position === 'above' || st.lockup?.position === 'left' ? lockup : null}
+        <div style={{
+          flex: 1,
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          transform: wrapperTransform,
+          transformStyle: 'preserve-3d',
+          width: '100%', height: '100%',
+          position: 'relative'
+        }}>
+          {body}
+          {overlayEls}
+        </div>
+        {st.lockup?.position === 'below' || st.lockup?.position === 'right' ? lockup : null}
+      </div>
+      {particles}
+    </div>
+  );
+}
+
+function Lockup({ text, size, weight, tracking, font }) {
+  const fontFamily = font === 'mono' ? 'var(--mono)' : font === 'serif' ? 'Georgia, serif' : 'var(--sans)';
+  return <div style={{
+    fontFamily, fontSize: size, fontWeight: weight, letterSpacing: tracking,
+    textTransform: 'uppercase', color: 'inherit'
+  }}>{text}</div>;
+}
+
+function Particles({ count, color, size, speed, playing }) {
+  const parts = useMemo(() => Array.from({ length: count }).map(() => ({
+    x: Math.random() * 100,
+    y: Math.random() * 100,
+    dx: (Math.random() - 0.5) * 30,
+    dy: (Math.random() - 0.5) * 30,
+    s: Math.random() * size + 1,
+    delay: Math.random() * 3
+  })), [count, size]);
+  return (
+    <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', overflow: 'hidden' }}>
+      <style>{`@keyframes drift { from { transform: translate(0,0); opacity: 0; } 20% { opacity: 1; } to { transform: translate(var(--dx), var(--dy)); opacity: 0; } }`}</style>
+      {parts.map((p, i) => (
+        <div key={i} style={{
+          position: 'absolute',
+          left: `${p.x}%`, top: `${p.y}%`,
+          width: p.s, height: p.s, background: color, borderRadius: '50%',
+          '--dx': `${p.dx}vw`, '--dy': `${p.dy}vw`,
+          animation: playing ? `drift ${3/speed}s ${p.delay}s infinite linear` : 'none'
+        }}/>
+      ))}
+    </div>
+  );
+}
+
+window.Stage = Stage;
+</script>
+<script type="text/babel">
+/* Controls.jsx — render params for a layer */
+const { useState: useStateC } = React;
+
+function ParamControl({ param, value, onChange, name, spec }) {
+  if (spec.type === 'color') {
+    return (
+      <div className="control">
+        <div className="control-head">
+          <span>{name}</span>
+          <span className="val">{value}</span>
+        </div>
+        <input type="color" value={value} onChange={e => onChange(e.target.value)} />
+      </div>
+    );
+  }
+  if (spec.type === 'range') {
+    return (
+      <div className="control">
+        <div className="control-head">
+          <span>{name}</span>
+          <span className="val">{value}{spec.unit || ''}</span>
+        </div>
+        <input type="range" min={spec.min} max={spec.max} step={spec.step || 1} value={value}
+               onChange={e => onChange(parseFloat(e.target.value))} />
+      </div>
+    );
+  }
+  if (spec.type === 'select') {
+    return (
+      <div className="control">
+        <div className="control-head"><span>{name}</span></div>
+        <div className="segment">
+          {spec.options.map(o => (
+            <button key={o} className={value === o ? 'active' : ''} onClick={() => onChange(o)}>{o}</button>
+          ))}
+        </div>
+      </div>
+    );
+  }
+  if (spec.type === 'text') {
+    return (
+      <div className="control">
+        <div className="control-head"><span>{name}</span></div>
+        <input type="text" value={value} onChange={e => onChange(e.target.value)} />
+      </div>
+    );
+  }
+  return null;
+}
+
+function LayerControls({ layer, onUpdate }) {
+  const effect = EFFECTS[layer.effect];
+  if (!effect) return null;
+  const keys = Object.keys(effect.params);
+  if (!keys.length) return <div className="tiny" style={{ padding: '14px 0', opacity: 0.5 }}>No parameters</div>;
+  return (
+    <div>
+      {keys.map(k => (
+        <ParamControl
+          key={k}
+          name={k}
+          value={layer.params[k]}
+          spec={effect.params[k]}
+          onChange={v => onUpdate({ ...layer, params: { ...layer.params, [k]: v } })}
+        />
+      ))}
+    </div>
+  );
+}
+
+window.LayerControls = LayerControls;
+window.ParamControl = ParamControl;
+</script>
+<script type="text/babel">
+/* App.jsx — main application */
+const { useState, useEffect, useRef, useMemo, useCallback } = React;
+
+const ASPECTS = [
+  { id: '1:1', label: '1:1', w: 800, h: 800 },
+  { id: '16:9', label: '16:9', w: 1280, h: 720 },
+  { id: '9:16', label: '9:16', w: 720, h: 1280 },
+  { id: '4:5', label: '4:5', w: 800, h: 1000 },
+  { id: 'custom', label: 'Custom', w: 1000, h: 600 }
+];
+
+const SWATCHES = ['#0A0A0B', '#F2F2EF', '#FF3B00', '#FFD600', '#0A43FF', '#00E0C6', '#FF00AA', '#7B3FFF'];
+
+function App() {
+  const [layers, setLayers] = useState([createLayer('fill')]);
+  const [selectedId, setSelectedId] = useState(null);
+  const [activeTab, setActiveTab] = useState('effects');
+  const [aspect, setAspect] = useState('1:1');
+  const [customW, setCustomW] = useState(1000);
+  const [customH, setCustomH] = useState(600);
+  const [bg, setBg] = useState('transparent');
+  const [bgColor, setBgColor] = useState('#F2F2EF');
+  const [bgGrad, setBgGrad] = useState('linear-gradient(135deg, #FF3B00, #FFD600)');
+  const [bgImage, setBgImage] = useState(null);
+  const [zoom, setZoom] = useState(1);
+  const [playing, setPlaying] = useState(true);
+  const [customLogo, setCustomLogo] = useState(null);
+  const [showExport, setShowExport] = useState(false);
+  const [exportProgress, setExportProgress] = useState(null);
+  // Drag state for layer reorder
+  const [dragId, setDragId] = useState(null);
+  const [dragOverId, setDragOverId] = useState(null);
+  const stageRef = useRef(null);
+
+  const aspectDef = ASPECTS.find(a => a.id === aspect) || ASPECTS[0];
+  const stageW = aspect === 'custom' ? customW : aspectDef.w;
+  const stageH = aspect === 'custom' ? customH : aspectDef.h;
+
+  const [stageScale, setStageScale] = useState(1);
+  const mainRef = useRef(null);
+  useEffect(() => {
+    const update = () => {
+      if (!mainRef.current) return;
+      const { clientWidth: W, clientHeight: H } = mainRef.current;
+      const s = Math.min((W - 80) / stageW, (H - 120) / stageH, 1.2);
+      setStageScale(Math.max(0.1, s * zoom));
+    };
+    update();
+    const ro = new ResizeObserver(update);
+    if (mainRef.current) ro.observe(mainRef.current);
+    return () => ro.disconnect();
+  }, [stageW, stageH, zoom]);
+
+  const selected = layers.find(l => l.id === selectedId);
+
+  const addEffect = (effectId) => {
+    const newLayer = createLayer(effectId);
+    setLayers(prev => [...prev, newLayer]);
+    setSelectedId(newLayer.id);
+  };
+
+  const updateLayer = (id, patch) => {
+    setLayers(prev => prev.map(l => l.id === id ? (typeof patch === 'function' ? patch(l) : patch) : l));
+  };
+
+  const removeLayer = (id) => {
+    setLayers(prev => prev.filter(l => l.id !== id));
+    if (selectedId === id) setSelectedId(null);
+  };
+
+  const toggleLayer = (id) => {
+    updateLayer(id, l => ({ ...l, enabled: !l.enabled }));
+  };
+
+  const applyPreset = (preset) => {
+    const newLayers = preset.layers.map(spec => ({
+      id: Math.random().toString(36).slice(2, 9),
+      effect: spec.effect,
+      enabled: true,
+      params: { ...defaultParams(spec.effect), ...spec.params }
+    }));
+    setLayers(newLayers);
+    setSelectedId(null);
+  };
+
+  const randomize = () => {
+    const allIds = Object.keys(EFFECTS);
+    const pickable = allIds.filter(id => !['particles', 'lockup', 'maskImage'].includes(id));
+    const count = 3 + Math.floor(Math.random() * 4);
+    const picked = [];
+    const pool = [...pickable];
+    while (picked.length < count && pool.length) {
+      picked.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+    }
+    const newLayers = picked.map(id => {
+      const l = createLayer(id);
+      for (const k in EFFECTS[id].params) {
+        const spec = EFFECTS[id].params[k];
+        if (spec.type === 'range') {
+          const step = spec.step || 1;
+          const rand = spec.min + Math.round(Math.random() * (spec.max - spec.min) / step) * step;
+          l.params[k] = rand;
+        } else if (spec.type === 'select') {
+          l.params[k] = spec.options[Math.floor(Math.random() * spec.options.length)];
+        } else if (spec.type === 'color') {
+          l.params[k] = SWATCHES[Math.floor(Math.random() * SWATCHES.length)];
+        }
+      }
+      return l;
+    });
+    setLayers(newLayers);
+    setSelectedId(null);
+  };
+
+  // Drag handlers
+  const onDragStart = (id) => setDragId(id);
+  const onDragOver = (e, id) => { e.preventDefault(); setDragOverId(id); };
+  const onDrop = (e, targetId) => {
+    e.preventDefault();
+    if (!dragId || dragId === targetId) { setDragId(null); setDragOverId(null); return; }
+    setLayers(prev => {
+      const arr = [...prev];
+      const from = arr.findIndex(l => l.id === dragId);
+      const to = arr.findIndex(l => l.id === targetId);
+      if (from < 0 || to < 0) return prev;
+      const [item] = arr.splice(from, 1);
+      arr.splice(to, 0, item);
+      return arr;
+    });
+    setDragId(null);
+    setDragOverId(null);
+  };
+  const onDragEnd = () => { setDragId(null); setDragOverId(null); };
+
+  const buildSVGString = () => {
+    return buildFullSVG(layers, { width: stageW, height: stageH, bg: bg === 'transparent' ? 'transparent' : (bg === 'solid' ? bgColor : 'transparent') });
+  };
+
+  const doExport = async (format, opts = {}) => {
+    setExportProgress({ format, pct: 0, msg: 'Preparing...' });
+    try {
+      const filename = `logo-lab-${Date.now()}`;
+      if (format === 'png') {
+        setExportProgress({ format, pct: 0.3, msg: 'Capturing...' });
+        const canvas = await exporter.captureStage(stageRef.current, stageW, stageH);
+        canvas.toBlob(blob => exporter.downloadBlob(blob, `${filename}.png`), 'image/png');
+      } else if (format === 'jpg') {
+        setExportProgress({ format, pct: 0.3, msg: 'Capturing...' });
+        const canvas = await exporter.captureStage(stageRef.current, stageW, stageH);
+        const out = document.createElement('canvas');
+        out.width = stageW; out.height = stageH;
+        const ctx = out.getContext('2d');
+        ctx.fillStyle = bg === 'solid' ? bgColor : '#ffffff';
+        ctx.fillRect(0, 0, stageW, stageH);
+        ctx.drawImage(canvas, 0, 0);
+        out.toBlob(blob => exporter.downloadBlob(blob, `${filename}.jpg`), 'image/jpeg', 0.92);
+      } else if (format === 'svg') {
+        exporter.exportSVG(buildSVGString(), `${filename}.svg`);
+      } else if (format === 'gif') {
+        await exporter.exportGIF(stageRef.current, stageW, stageH, opts.duration || 3, opts.fps || 15, `${filename}.gif`, (p) => setExportProgress({ format, pct: p, msg: 'Encoding GIF...' }));
+      } else if (format === 'webm') {
+        await exporter.exportWebM(stageRef.current, stageW, stageH, opts.duration || 5, opts.fps || 30, `${filename}.webm`, (p) => setExportProgress({ format, pct: p, msg: 'Recording...' }));
+      } else if (format === 'sprite') {
+        await exporter.exportSprite(stageRef.current, stageW, stageH, opts.frames || 12, `${filename}-sprite.png`, (p) => setExportProgress({ format, pct: p, msg: 'Rendering frames...' }));
+      }
+      setExportProgress({ format, pct: 1, msg: 'Done!' });
+      setTimeout(() => setExportProgress(null), 1000);
+    } catch (e) {
+      console.error(e);
+      setExportProgress({ format, pct: 0, msg: 'Error: ' + e.message, error: true });
+      setTimeout(() => setExportProgress(null), 3000);
+    }
+  };
+
+  const effectsByCat = useMemo(() => {
+    const map = {};
+    for (const catId in CATEGORIES) map[catId] = [];
+    for (const eId in EFFECTS) {
+      const e = EFFECTS[eId];
+      if (map[e.cat]) map[e.cat].push(e);
+    }
+    return map;
+  }, []);
+
+  return (
+    <div className="app">
+      <div className="header">
+        <div className="brand">
+          <div className="mark"/>
+          <div>
+            <div className="title">Logo Lab</div>
+          </div>
+          <div className="sub">v0.1</div>
+        </div>
+        <div className="tabs">
+          {['Effects', 'Presets', 'Logo', 'Canvas'].map((t, i) => (
+            <div key={t} className={`tab ${activeTab === t.toLowerCase() ? 'active' : ''}`}
+                 onClick={() => setActiveTab(t.toLowerCase())}>
+              <span className="num">0{i+1}</span>{t === 'Canvas' ? 'Background' : t}
+            </div>
+          ))}
+        </div>
+        <div className="actions">
+          <button onClick={randomize}>◈ Randomize</button>
+          <button onClick={() => { setLayers([createLayer('fill')]); setSelectedId(null); }}>Reset</button>
+          <button className="primary" onClick={() => setShowExport(true)}>Export ↓</button>
+        </div>
+      </div>
+
+      <div className="sidebar-left">
+        {activeTab === 'effects' && (
+          <div>
+            {Object.keys(CATEGORIES).map(catId => (
+              <CategoryPanel key={catId} catId={catId} effects={effectsByCat[catId]} onAdd={addEffect} />
+            ))}
+          </div>
+        )}
+        {activeTab === 'presets' && <PresetPanel onApply={applyPreset} />}
+        {activeTab === 'logo' && <LogoPanel customLogo={customLogo} onChange={setCustomLogo} />}
+        {activeTab === 'canvas' && (
+          <CanvasPanel
+            aspect={aspect} setAspect={setAspect}
+            customW={customW} setCustomW={setCustomW}
+            customH={customH} setCustomH={setCustomH}
+            bg={bg} setBg={setBg}
+            bgColor={bgColor} setBgColor={setBgColor}
+            bgGrad={bgGrad} setBgGrad={setBgGrad}
+            bgImage={bgImage} setBgImage={setBgImage}
+          />
+        )}
+      </div>
+
+      <div className="main" ref={mainRef}>
+        <div className="canvas-toolbar">
+          <button className={playing ? 'active' : ''} onClick={() => setPlaying(p => !p)}>
+            {playing ? '⏸ Pause' : '▶ Play'}
+          </button>
+          <button onClick={() => setBg(b => b === 'transparent' ? 'solid' : 'transparent')}>
+            {bg === 'transparent' ? 'Transparent' : 'BG On'}
+          </button>
+        </div>
+        <div style={{ transform: `scale(${stageScale})`, transformOrigin: 'center' }}>
+          <div ref={stageRef}>
+            <Stage
+              layers={layers}
+              bg={bg} bgColor={bgColor} bgGradient={bgGrad} bgImage={bgImage}
+              width={stageW} height={stageH}
+              playing={playing}
+              customLogo={customLogo}
+            />
+          </div>
+        </div>
+        <div className="canvas-info">
+          <div className="chip">{stageW} × {stageH}</div>
+          <div className="chip">{layers.filter(l => l.enabled).length} / {layers.length} layers</div>
+          <div className="chip">{Math.round(stageScale * 100)}%</div>
+        </div>
+        <div className="canvas-zoom">
+          <button onClick={() => setZoom(z => Math.max(0.2, z - 0.1))}>−</button>
+          <div className="z-val">{Math.round(zoom * 100)}%</div>
+          <button onClick={() => setZoom(z => Math.min(3, z + 0.1))}>+</button>
+          <button onClick={() => setZoom(1)} title="Reset zoom">⟲</button>
+        </div>
+      </div>
+
+      <div className="sidebar-right">
+        <div className="panel">
+          <div className="panel-head">
+            <span>Stack</span>
+            <span className="count">{layers.length}</span>
+          </div>
+          <div className="panel-body" style={{ padding: 0 }}>
+            <div className="layers">
+              {layers.length === 0 && <div className="layer empty">no layers — add an effect ←</div>}
+              {layers.map((l, i) => (
+                <div key={l.id}
+                     className={`layer ${l.enabled ? 'enabled' : ''} ${selectedId === l.id ? 'selected' : ''} ${dragOverId === l.id ? 'drag-over' : ''}`}
+                     draggable
+                     onDragStart={() => onDragStart(l.id)}
+                     onDragOver={e => onDragOver(e, l.id)}
+                     onDrop={e => onDrop(e, l.id)}
+                     onDragEnd={onDragEnd}
+                     onClick={() => setSelectedId(l.id)}>
+                  <span className="grip">⋮⋮</span>
+                  <div className="dot" onClick={e => { e.stopPropagation(); toggleLayer(l.id); }}/>
+                  <span className="name">{String(i+1).padStart(2,'0')} · {EFFECTS[l.effect]?.name || l.effect}</span>
+                  <div className="del" onClick={e => { e.stopPropagation(); removeLayer(l.id); }}>✕</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className="panel">
+          <div className="panel-head">
+            <span>Parameters</span>
+            <span className="count">{selected ? EFFECTS[selected.effect]?.name : '—'}</span>
+          </div>
+          <div className="panel-body">
+            {selected ? (
+              <LayerControls layer={selected} onUpdate={(newL) => updateLayer(selected.id, newL)} />
+            ) : (
+              <div className="tiny" style={{ opacity: 0.5, padding: '10px 0' }}>select a layer to edit</div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      <div className="status">
+        <div className="pulse"/>
+        <div className="item"><strong>LOGO LAB</strong> · brutalist mono</div>
+        <div className="spacer"/>
+        <div className="item">{Object.keys(EFFECTS).length} effects</div>
+        <div className="item">{PRESETS.length} presets</div>
+        <div className="item">6 export formats</div>
+        <div className="item">{new Date().getFullYear()}</div>
+      </div>
+
+      {showExport && <ExportModal onClose={() => setShowExport(false)} onExport={doExport} progress={exportProgress}
+                                   defaultDuration={5} stageW={stageW} stageH={stageH} />}
+    </div>
+  );
+}
+
+/* ====== Panels ====== */
+
+function CategoryPanel({ catId, effects, onAdd }) {
+  const [open, setOpen] = useState(catId === 'color' || catId === 'anim');
+  return (
+    <div className={`panel ${!open ? 'collapsed' : ''}`}>
+      <div className="panel-head" onClick={() => setOpen(o => !o)}>
+        <span>{CATEGORIES[catId].name}</span>
+        <span className="count">{effects.length}</span>
+        <span className="chev"/>
+      </div>
+      <div className="panel-body">
+        <div className="effect-grid">
+          {effects.map(e => (
+            <button key={e.id} className="effect-btn" onClick={() => onAdd(e.id)}>
+              <div className="ico"><EffectIcon id={e.id}/></div>
+              {e.name}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function PresetPanel({ onApply }) {
+  return (
+    <div className="panel">
+      <div className="panel-head">
+        <span>Presets</span>
+        <span className="count">{PRESETS.length}</span>
+      </div>
+      <div className="panel-body">
+        <div className="preset-grid">
+          {PRESETS.map(p => (
+            <div key={p.id} className="preset-card" onClick={() => onApply(p)}>
+              <div className="thumb">
+                <PresetThumb preset={p}/>
+              </div>
+              <div className="label">{p.name}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function PresetThumb({ preset }) {
+  const layers = preset.layers.map(spec => ({
+    id: Math.random().toString(36).slice(2,7),
+    effect: spec.effect,
+    enabled: true,
+    params: { ...defaultParams(spec.effect), ...spec.params }
+  }));
+  return (
+    <div style={{ width: '100%', height: '100%', pointerEvents: 'none' }}>
+      <Stage layers={layers} bg="transparent" width={200} height={140} playing={false} />
+    </div>
+  );
+}
+
+function LogoPanel({ customLogo, onChange }) {
+  const [svgText, setSvgText] = useState('');
+  const onFile = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    if (file.type === 'image/svg+xml') {
+      const text = await file.text();
+      const match = text.match(/<svg[^>]*>([\s\S]*)<\/svg>/i);
+      onChange({ type: 'svg', content: match ? match[1] : text });
+    } else {
+      const reader = new FileReader();
+      reader.onload = () => onChange({ type: 'image', content: reader.result });
+      reader.readAsDataURL(file);
+    }
+  };
+  return (
+    <div className="panel">
+      <div className="panel-head"><span>Logo Source</span></div>
+      <div className="panel-body">
+        <button className="btn block" style={{ marginBottom: 8 }} onClick={() => onChange(null)}>Use Default (101)</button>
+        <label className="dropzone" style={{ display: 'block', marginBottom: 8 }}>
+          ↑ Upload PNG or SVG
+          <input type="file" accept="image/svg+xml,image/png,image/jpeg" style={{ display: 'none' }} onChange={onFile}/>
+        </label>
+        <div className="control">
+          <div className="control-head"><span>Paste SVG markup</span></div>
+          <textarea rows={6} value={svgText} onChange={e => setSvgText(e.target.value)} placeholder='<svg>...paths...</svg>'/>
+          <button className="btn block" style={{ marginTop: 6 }} onClick={() => {
+            const match = svgText.match(/<svg[^>]*>([\s\S]*)<\/svg>/i);
+            onChange({ type: 'svg', content: match ? match[1] : svgText });
+          }}>Apply SVG</button>
+        </div>
+        {customLogo && <div className="tiny" style={{ opacity: 0.7, paddingTop: 8 }}>✓ Using custom {customLogo.type}</div>}
+      </div>
+    </div>
+  );
+}
+
+function CanvasPanel({ aspect, setAspect, customW, setCustomW, customH, setCustomH, bg, setBg, bgColor, setBgColor, bgGrad, setBgGrad, bgImage, setBgImage }) {
+  const onBgImage = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => setBgImage(reader.result);
+    reader.readAsDataURL(file);
+  };
+  return (
+    <>
+      <div className="panel">
+        <div className="panel-head"><span>Aspect</span></div>
+        <div className="panel-body">
+          <div className="segment" style={{ marginBottom: 8 }}>
+            {ASPECTS.map(a => (
+              <button key={a.id} className={aspect === a.id ? 'active' : ''} onClick={() => setAspect(a.id)}>{a.label}</button>
+            ))}
+          </div>
+          {aspect === 'custom' && (
+            <div style={{ display: 'flex', gap: 6 }}>
+              <input type="number" value={customW} onChange={e => setCustomW(+e.target.value || 100)} min={100} max={3000}/>
+              <input type="number" value={customH} onChange={e => setCustomH(+e.target.value || 100)} min={100} max={3000}/>
+            </div>
+          )}
+        </div>
+      </div>
+      <div className="panel">
+        <div className="panel-head"><span>Background</span></div>
+        <div className="panel-body">
+          <div className="segment" style={{ marginBottom: 8 }}>
+            {['transparent', 'solid', 'gradient', 'image'].map(o => (
+              <button key={o} className={bg === o ? 'active' : ''} onClick={() => setBg(o)}>{o}</button>
+            ))}
+          </div>
+          {bg === 'solid' && (
+            <>
+              <input type="color" value={bgColor} onChange={e => setBgColor(e.target.value)}/>
+              <div className="swatches" style={{ marginTop: 8 }}>
+                {SWATCHES.map(s => (
+                  <div key={s} className={`swatch ${bgColor === s ? 'selected' : ''}`}
+                       style={{ background: s }} onClick={() => setBgColor(s)}/>
+                ))}
+              </div>
+            </>
+          )}
+          {bg === 'gradient' && (
+            <div className="control">
+              <div className="control-head"><span>Gradient CSS</span></div>
+              <input type="text" value={bgGrad} onChange={e => setBgGrad(e.target.value)}/>
+              <div className="btn-row" style={{ marginTop: 6 }}>
+                {[
+                  'linear-gradient(135deg, #FF3B00, #FFD600)',
+                  'linear-gradient(180deg, #0A43FF, #00E0C6)',
+                  'linear-gradient(90deg, #0A0A0B, #FF00AA)',
+                  'radial-gradient(circle, #FFD600, #FF3B00)'
+                ].map(g => <button key={g} className="btn" style={{ height: 32, background: g }} onClick={() => setBgGrad(g)}/>)}
+              </div>
+            </div>
+          )}
+          {bg === 'image' && (
+            <>
+              <label className="dropzone">
+                ↑ Upload image
+                <input type="file" accept="image/*" style={{ display: 'none' }} onChange={onBgImage}/>
+              </label>
+              {bgImage && <div style={{ marginTop: 8, height: 60, background: `url(${bgImage}) center/cover`, border: '1px solid var(--line)' }}/>}
+            </>
+          )}
+        </div>
+      </div>
+    </>
+  );
+}
+
+function ExportModal({ onClose, onExport, progress, defaultDuration, stageW, stageH }) {
+  const [format, setFormat] = useState('png');
+  const [duration, setDuration] = useState(defaultDuration);
+  const [fps, setFps] = useState(15);
+  const [frames, setFrames] = useState(12);
+  const animFormats = ['gif', 'webm', 'sprite'];
+  return (
+    <div className="modal-backdrop" onClick={onClose}>
+      <div className="modal" onClick={e => e.stopPropagation()}>
+        <div className="modal-head">
+          <span>Export</span>
+          <button onClick={onClose}>✕</button>
+        </div>
+        <div className="modal-body">
+          <div className="control">
+            <div className="control-head"><span>Format</span></div>
+            <div className="effect-grid" style={{ gridTemplateColumns: 'repeat(3, 1fr)' }}>
+              {['png', 'jpg', 'svg', 'gif', 'webm', 'sprite'].map(f => (
+                <button key={f} className="effect-btn"
+                        style={format === f ? { background: 'var(--ink)', color: 'var(--paper)' } : {}}
+                        onClick={() => setFormat(f)}>
+                  <strong style={{ fontSize: 14, letterSpacing: '0.1em' }}>{f.toUpperCase()}</strong>
+                  <span style={{ fontSize: 8, opacity: 0.6 }}>
+                    {f === 'png' && 'transparent'}
+                    {f === 'jpg' && 'solid bg'}
+                    {f === 'svg' && 'vector'}
+                    {f === 'gif' && 'animated'}
+                    {f === 'webm' && 'video'}
+                    {f === 'sprite' && 'frames'}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="control">
+            <div className="control-head">
+              <span>Output Size</span>
+              <span className="val">{stageW} × {stageH}</span>
+            </div>
+          </div>
+          {animFormats.includes(format) && (
+            <>
+              {format !== 'sprite' && (
+                <ParamControl name="duration" value={duration}
+                              spec={{ type: 'range', min: 1, max: 10, default: 3, unit: 's' }}
+                              onChange={setDuration}/>
+              )}
+              {format === 'sprite' ? (
+                <ParamControl name="frames" value={frames}
+                              spec={{ type: 'range', min: 4, max: 30, default: 12 }}
+                              onChange={setFrames}/>
+              ) : (
+                <ParamControl name="fps" value={fps}
+                              spec={{ type: 'range', min: 5, max: 30, default: 15 }}
+                              onChange={setFps}/>
+              )}
+              <div className="tiny" style={{ opacity: 0.6, marginTop: 8 }}>
+                animated exports capture the live preview — make sure Play is on
+              </div>
+            </>
+          )}
+          {progress && (
+            <div style={{ marginTop: 16, padding: 12, border: '1px solid var(--line)', background: 'var(--paper-2)' }}>
+              <div className="tiny" style={{ marginBottom: 6 }}>{progress.msg}</div>
+              <div style={{ height: 4, background: 'var(--paper)' }}>
+                <div style={{ height: '100%', width: `${progress.pct*100}%`, background: progress.error ? '#c00' : 'var(--ink)', transition: 'width 0.2s' }}/>
+              </div>
+            </div>
+          )}
+        </div>
+        <div className="modal-foot">
+          <button className="btn" onClick={onClose}>Cancel</button>
+          <button className="btn accent" disabled={!!progress} onClick={() => onExport(format, { duration, fps, frames })}>
+            {progress ? 'Exporting...' : `Export ${format.toUpperCase()}`}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function EffectIcon({ id }) {
+  const ic = {
+    fill: '<rect x="2" y="2" width="20" height="20" fill="currentColor"/>',
+    gradient: '<defs><linearGradient id="gi"><stop offset="0" stop-color="currentColor"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs><rect x="2" y="2" width="20" height="20" fill="url(#gi)"/>',
+    duotone: '<circle cx="8" cy="12" r="6" fill="currentColor"/><circle cx="16" cy="12" r="6" fill="currentColor" opacity="0.5"/>',
+    invert: '<path d="M12 2 A10 10 0 0 1 12 22 Z" fill="currentColor"/><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.5"/>',
+    hue: '<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2"/>',
+    outline: '<rect x="4" y="4" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"/>',
+    offsetStroke: '<rect x="3" y="3" width="14" height="14" fill="currentColor" opacity="0.3"/><rect x="7" y="7" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5"/>',
+    blur: '<circle cx="12" cy="12" r="8" fill="currentColor" opacity="0.4"/><circle cx="12" cy="12" r="5" fill="currentColor"/>',
+    glow: '<circle cx="12" cy="12" r="4" fill="currentColor"/><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" opacity="0.4"/>',
+    shadow: '<rect x="4" y="4" width="14" height="14" fill="currentColor" opacity="0.3"/><rect x="7" y="7" width="14" height="14" fill="currentColor"/>',
+    innerShadow: '<rect x="3" y="3" width="18" height="18" fill="none" stroke="currentColor" stroke-width="4"/>',
+    skew: '<path d="M 6 4 L 22 4 L 18 20 L 2 20 Z" fill="currentColor"/>',
+    scale: '<rect x="6" y="4" width="12" height="16" fill="currentColor"/>',
+    wobble: '<path d="M 4 12 Q 8 4 12 12 T 20 12" fill="none" stroke="currentColor" stroke-width="2"/>',
+    liquify: '<path d="M 4 12 C 6 6 10 18 12 12 C 14 6 18 18 20 12" fill="none" stroke="currentColor" stroke-width="2"/>',
+    squeeze: '<ellipse cx="12" cy="12" rx="10" ry="5" fill="currentColor"/>',
+    rgbSplit: '<circle cx="9" cy="12" r="6" fill="currentColor" opacity="0.5"/><circle cx="15" cy="12" r="6" fill="currentColor" opacity="0.5"/>',
+    noise: '<rect x="2" y="2" width="4" height="4" fill="currentColor"/><rect x="10" y="6" width="3" height="3" fill="currentColor"/><rect x="18" y="3" width="4" height="4" fill="currentColor"/><rect x="6" y="14" width="3" height="3" fill="currentColor"/><rect x="14" y="16" width="4" height="4" fill="currentColor"/>',
+    pixelate: '<rect x="2" y="2" width="6" height="6" fill="currentColor"/><rect x="10" y="2" width="6" height="6" fill="currentColor" opacity="0.5"/><rect x="2" y="10" width="6" height="6" fill="currentColor" opacity="0.5"/><rect x="10" y="10" width="6" height="6" fill="currentColor"/>',
+    scanlines: '<rect x="2" y="4" width="20" height="2" fill="currentColor"/><rect x="2" y="10" width="20" height="2" fill="currentColor"/><rect x="2" y="16" width="20" height="2" fill="currentColor"/>',
+    slice: '<rect x="2" y="4" width="20" height="4" fill="currentColor"/><rect x="6" y="10" width="20" height="4" fill="currentColor"/><rect x="0" y="16" width="20" height="4" fill="currentColor"/>',
+    tile: '<rect x="3" y="3" width="8" height="8" fill="currentColor"/><rect x="13" y="3" width="8" height="8" fill="currentColor"/><rect x="3" y="13" width="8" height="8" fill="currentColor"/><rect x="13" y="13" width="8" height="8" fill="currentColor"/>',
+    mirror: '<path d="M 4 4 L 11 12 L 4 20 Z" fill="currentColor"/><path d="M 20 4 L 13 12 L 20 20 Z" fill="currentColor"/>',
+    kaleido: '<polygon points="12,3 21,8 21,16 12,21 3,16 3,8" fill="none" stroke="currentColor" stroke-width="1.5"/><line x1="12" y1="3" x2="12" y2="21" stroke="currentColor" stroke-width="1"/><line x1="3" y1="8" x2="21" y2="16" stroke="currentColor" stroke-width="1"/><line x1="21" y1="8" x2="3" y2="16" stroke="currentColor" stroke-width="1"/>',
+    echo: '<rect x="3" y="3" width="12" height="12" fill="currentColor" opacity="0.3"/><rect x="6" y="6" width="12" height="12" fill="currentColor" opacity="0.6"/><rect x="9" y="9" width="12" height="12" fill="currentColor"/>',
+    rotate3d: '<path d="M 4 12 Q 12 4 20 12 Q 12 20 4 12 Z" fill="currentColor"/>',
+    extrude: '<path d="M 4 8 L 8 4 L 20 4 L 20 16 L 16 20 L 4 20 Z" fill="currentColor"/>',
+    isometric: '<path d="M 12 3 L 21 8 L 21 16 L 12 21 L 3 16 L 3 8 Z" fill="none" stroke="currentColor" stroke-width="2"/>',
+    halftone: '<circle cx="6" cy="6" r="2" fill="currentColor"/><circle cx="12" cy="6" r="2" fill="currentColor"/><circle cx="18" cy="6" r="2" fill="currentColor"/><circle cx="6" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="18" cy="12" r="2" fill="currentColor"/><circle cx="6" cy="18" r="2" fill="currentColor"/><circle cx="12" cy="18" r="2" fill="currentColor"/><circle cx="18" cy="18" r="2" fill="currentColor"/>',
+    grain: '<rect x="2" y="2" width="2" height="2" fill="currentColor"/><rect x="8" y="4" width="2" height="2" fill="currentColor"/><rect x="14" y="2" width="2" height="2" fill="currentColor"/><rect x="20" y="6" width="2" height="2" fill="currentColor"/><rect x="4" y="10" width="2" height="2" fill="currentColor"/><rect x="12" y="12" width="2" height="2" fill="currentColor"/><rect x="18" y="14" width="2" height="2" fill="currentColor"/><rect x="2" y="18" width="2" height="2" fill="currentColor"/><rect x="10" y="20" width="2" height="2" fill="currentColor"/><rect x="16" y="18" width="2" height="2" fill="currentColor"/>',
+    stripes: '<line x1="0" y1="0" x2="24" y2="24" stroke="currentColor" stroke-width="3"/><line x1="-6" y1="6" x2="18" y2="30" stroke="currentColor" stroke-width="3"/><line x1="6" y1="-6" x2="30" y2="18" stroke="currentColor" stroke-width="3"/>',
+    dots: '<circle cx="6" cy="6" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="18" cy="6" r="2" fill="currentColor"/><circle cx="6" cy="18" r="2" fill="currentColor"/><circle cx="18" cy="18" r="2" fill="currentColor"/>',
+    maskImage: '<path d="M 4 12 Q 12 2 20 12 Q 12 22 4 12 Z" fill="currentColor"/>',
+    rotate: '<path d="M 20 12 A 8 8 0 1 1 12 4" stroke="currentColor" stroke-width="2" fill="none"/><polygon points="12,2 16,5 12,8" fill="currentColor"/>',
+    pulse: '<circle cx="12" cy="12" r="3" fill="currentColor"/><circle cx="12" cy="12" r="7" stroke="currentColor" stroke-width="1.5" fill="none" opacity="0.6"/><circle cx="12" cy="12" r="11" stroke="currentColor" stroke-width="1" fill="none" opacity="0.3"/>',
+    bounce: '<circle cx="12" cy="6" r="3" fill="currentColor"/><path d="M 4 20 Q 12 14 20 20" stroke="currentColor" stroke-width="1.5" fill="none"/>',
+    shake: '<path d="M 4 8 L 8 12 L 4 16 M 20 8 L 16 12 L 20 16" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="12" cy="12" r="4" fill="currentColor"/>',
+    wobbleAnim: '<path d="M 4 12 Q 8 8 12 12 T 20 12" fill="none" stroke="currentColor" stroke-width="2"/>',
+    glitchAnim: '<rect x="2" y="4" width="12" height="4" fill="currentColor"/><rect x="10" y="10" width="12" height="4" fill="currentColor"/><rect x="4" y="16" width="16" height="4" fill="currentColor"/>',
+    particles: '<circle cx="6" cy="6" r="1.5" fill="currentColor"/><circle cx="14" cy="8" r="1" fill="currentColor"/><circle cx="18" cy="14" r="2" fill="currentColor"/><circle cx="8" cy="16" r="1.5" fill="currentColor"/><circle cx="20" cy="4" r="1" fill="currentColor"/><circle cx="4" cy="20" r="1" fill="currentColor"/>',
+    lockup: '<rect x="4" y="6" width="16" height="5" fill="currentColor"/><rect x="4" y="14" width="10" height="2" fill="currentColor" opacity="0.6"/><rect x="4" y="18" width="14" height="2" fill="currentColor" opacity="0.6"/>'
+  };
+  return <svg viewBox="0 0 24 24" style={{ width: '100%', height: '100%' }}
+              dangerouslySetInnerHTML={{ __html: ic[id] || '<rect x="2" y="2" width="20" height="20" fill="none" stroke="currentColor"/>' }}/>;
+}
+
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(<App/>);
+</script>
+</body>
+</html>
